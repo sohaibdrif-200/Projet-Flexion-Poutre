@@ -1,0 +1,601 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------- Encodage et langue ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Mise en page ----------
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{listings}
+\usepackage{url}
+\usepackage{csquotes}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=blue!45!black,
+  urlcolor=blue!55!black,
+  pdftitle={Étude de la flexion d'une poutre en béton},
+  pdfauthor={Groupe ENSMR}
+}
+\sisetup{locale=FR, per-mode=symbol}
+\definecolor{bleuENSMR}{RGB}{24,54,85}
+\definecolor{grisCode}{RGB}{247,248,250}
+\definecolor{vertCode}{RGB}{30,110,70}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Projet ENSMR -- Flexion d'une poutre en béton}
+\fancyhead[R]{\small Rapport technique}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{bleuENSMR}}
+  {\filleft\Large Chapitre \thechapter}
+  {1ex}{\titlerule\vspace{1ex}\Huge}
+\titleformat{\section}{\Large\bfseries\color{bleuENSMR}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+
+\lstdefinestyle{matlab}{
+  language=Matlab,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{vertCode}\itshape,
+  stringstyle=\color{red!55!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=8pt,
+  backgroundcolor=\color{grisCode},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  captionpos=b
+}
+\lstset{style=matlab}
+
+\newcommand{\placeholderfigure}[2]{
+\begin{figure}[H]
+\centering
+\fbox{\parbox[c][5cm][c]{0.88\textwidth}{\centering
+\textbf{Figure à générer avec le script MATLAB}\\[0.5em]
+#1\[0.5em]
+\texttt{#2}}}
+\caption{#1}
+\end{figure}
+}
+
+\begin{document}
+
+% ================= PAGE DE GARDE =================
+\begin{titlepage}
+\centering
+{\Large\bfseries ÉCOLE NATIONALE SUPÉRIEURE DES MINES DE RABAT}\\[0.3cm]
+{\large ENSMR}\\[1.2cm]
+\rule{\textwidth}{1.2pt}\\[0.5cm]
+{\Huge\bfseries ÉTUDE DE LA FLEXION\\[0.2cm] D'UNE POUTRE EN BÉTON}\\[0.5cm]
+{\Large Modélisation analytique, méthode des éléments finis\\ et simulateur interactif sous MATLAB}\\[0.5cm]
+\rule{\textwidth}{1.2pt}\\[1.2cm]
+
+\begin{flushleft}
+\textbf{Réalisé par :}\\
+\begin{itemize}[leftmargin=1.2cm]
+\item Adnane Dibi
+\item Mohamed Issaad
+\item Sohaib Drif
+\item Ilyass Abouabdellah
+\end{itemize}
+\vspace{0.5cm}
+\textbf{Établissement :} École Nationale Supérieure des Mines de Rabat\\
+\textbf{Année universitaire :} 2025--2026\\
+\textbf{Encadrant :} Pr. Imad El Harraki\\
+\end{flushleft}
+\vfill
+{\large Rapport de projet}
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{Remerciements}
+Nous remercions notre établissement et notre encadrant pour les moyens et les orientations qui ont permis la réalisation de ce travail. Nous remercions également toutes les personnes ayant contribué, directement ou indirectement, à l'avancement du projet.
+
+\chapter*{Résumé}
+Ce projet porte sur l'étude de la flexion d'une poutre en béton soumise à une charge uniformément répartie. La poutre, de longueur \SI{5}{m}, est encastrée à ses deux extrémités. Le comportement est étudié à l'aide du modèle classique d'Euler--Bernoulli, en supposant un matériau homogène, élastique linéaire et non fissuré, ainsi que de petites déformations.
+
+Une solution analytique est d'abord établie, puis comparée à une approximation obtenue par la méthode des éléments finis (MEF) avec vingt éléments de poutre. Un programme MATLAB calcule la déformée, évalue l'erreur numérique, compare plusieurs scénarios de paramètres et génère des graphiques. Un simulateur interactif permet enfin de modifier la géométrie, le module d'Young et l'intensité de la charge.
+
+Pour le cas de référence, la flèche maximale théorique est de \SI{1.205633}{mm}. Le calcul par éléments finis fourni dans le projet conduit à une erreur relative maximale de \SI{0.000625}{\percent} par rapport à la solution analytique. Ces résultats valident la cohérence numérique du modèle dans le cadre des hypothèses retenues. Ils ne constituent toutefois pas une vérification réglementaire de dimensionnement d'une poutre réelle en béton armé.
+
+\noindent\textbf{Mots-clés :} poutre en béton, flexion, Euler--Bernoulli, éléments finis, MATLAB, flèche, simulation.
+
+\chapter*{Abstract}
+This project studies the bending response of a concrete beam subjected to a uniformly distributed load. The beam is fixed at both ends and is modelled using the Euler--Bernoulli beam theory. An analytical solution is compared with a finite-element solution. A MATLAB program performs the calculations, compares parameter scenarios and provides an interactive visualization tool. For the reference case, the maximum theoretical deflection is \SI{1.205633}{mm}. The reported maximum relative discrepancy between the finite-element and analytical solutions is \SI{0.000625}{\percent}. The model assumes small displacements and linear-elastic, homogeneous, uncracked material behaviour.
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% ================= INTRODUCTION =================
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+Les poutres sont des éléments structuraux couramment utilisés dans les bâtiments, les ouvrages d'art et les structures industrielles. Lorsqu'elles sont soumises à des charges transversales, elles développent des efforts internes et une déformée dont l'amplitude dépend notamment de la portée, de la géométrie de la section, des propriétés mécaniques du matériau et des conditions d'appui.
+
+L'objectif de ce projet est d'étudier la flexion d'une poutre en béton encastrée à ses deux extrémités et soumise à une charge uniformément répartie. Le travail associe trois approches complémentaires : une résolution analytique, une résolution numérique par éléments finis et une visualisation interactive sous MATLAB.
+
+Le rapport présente les hypothèses de modélisation, les relations théoriques, la discrétisation par éléments finis, l'algorithme de calcul, les résultats du cas de référence et l'influence de certains paramètres. Il expose également les limites du modèle afin de distinguer une étude élastique simplifiée d'une étude complète de dimensionnement du béton armé.
+
+\section*{Objectifs}
+\addcontentsline{toc}{section}{Objectifs}
+\begin{itemize}
+\item établir la solution analytique de la poutre encastrée--encastrée sous charge uniforme ;
+\item construire un modèle éléments finis d'Euler--Bernoulli ;
+\item comparer les résultats analytiques et numériques ;
+\item étudier l'effet de la charge, du module d'Young et du moment quadratique ;
+\item développer un simulateur MATLAB permettant de modifier les paramètres et d'observer leur influence.
+\end{itemize}
+
+\section*{Organisation du rapport}
+Le premier chapitre décrit le problème et les hypothèses. Le deuxième rappelle la théorie de la flexion. Le troisième détaille la formulation éléments finis. Le quatrième présente l'implémentation MATLAB et le simulateur. Le cinquième analyse les résultats et les scénarios. Enfin, une conclusion générale résume les acquis et les limites du travail.
+
+% ================= CHAPITRE 1 =================
+\chapter{Présentation du problème et hypothèses}
+
+\section{Description de la structure}
+La structure étudiée est une poutre prismatique de section rectangulaire. Ses deux extrémités sont encastrées : le déplacement transversal et la rotation sont nuls à gauche comme à droite. La poutre est soumise sur toute sa longueur à une charge linéique uniforme dirigée vers le bas.
+
+\begin{table}[H]
+\centering
+\caption{Paramètres du cas de référence}
+\begin{tabular}{>{\raggedright\arraybackslash}p{6cm}cc}
+\toprule
+\textbf{Grandeur} & \textbf{Symbole} & \textbf{Valeur}\\
+\midrule
+Longueur & $L$ & \SI{5}{m}\\
+Largeur de section & $b$ & \SI{0.20}{m}\\
+Hauteur de section & $h$ & \SI{0.30}{m}\\
+Module d'Young & $E$ & \SI{30}{GPa}\\
+Charge uniformément répartie & $q$ & \SI{10}{kN/m}\\
+Masse volumique indicative & $\rho$ & \SI{2500}{kg/m^3}\\
+Nombre d'éléments finis & $N$ & 20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hypothèses de calcul}
+Le modèle repose sur les hypothèses suivantes :
+\begin{enumerate}
+\item la poutre est élancée et suit la théorie d'Euler--Bernoulli ;
+\item les sections droites restent planes et perpendiculaires à la fibre moyenne après déformation ;
+\item les déplacements et rotations sont suffisamment faibles pour adopter un modèle linéaire ;
+\item le béton est considéré homogène, isotrope et élastique linéaire ;
+\item la section est supposée non fissurée et ses propriétés restent constantes ;
+\item la charge $q$ est uniformément répartie et verticale ;
+\item les deux extrémités sont parfaitement encastrées.
+\end{enumerate}
+
+Ces hypothèses sont adaptées à une étude pédagogique de flexion élastique. Elles ne décrivent pas les phénomènes de fissuration, de fluage, de retrait, de plasticité, ni l'interaction entre béton et armatures.
+
+\section{Convention de signe}
+L'axe $x$ est orienté de gauche à droite et l'axe vertical positif est dirigé vers le haut. La charge étant descendante, le déplacement transversal $w(x)$ est négatif. La flèche maximale sera donc donnée en valeur absolue, tandis que les courbes de déplacement conservent le signe négatif.
+
+% ================= CHAPITRE 2 =================
+\chapter{Modélisation théorique de la flexion}
+
+\section{Caractéristiques géométriques de la section}
+Pour une section rectangulaire, l'aire et le moment quadratique par rapport à l'axe neutre horizontal valent :
+\begin{equation}
+A=bh
+\end{equation}
+\begin{equation}
+I=\frac{bh^3}{12}.
+\end{equation}
+Avec $b=\SI{0.20}{m}$ et $h=\SI{0.30}{m}$ :
+\[
+A=0.20\times0.30=\SI{0.060}{m^2},
+\qquad
+I=\frac{0.20(0.30)^3}{12}
+=\SI{4.50e-4}{m^4}.
+\]
+La rigidité en flexion est :
+\begin{equation}
+EI=30\times10^9\times4.50\times10^{-4}
+=\SI{1.35e7}{N.m^2}.
+\end{equation}
+
+\section{Équation différentielle d'Euler--Bernoulli}
+Pour une poutre prismatique en petites déformations, la relation entre le déplacement transversal et la charge répartie s'écrit, selon la convention de signe adoptée :
+\begin{equation}
+EI\frac{d^4w}{dx^4}=p(x),
+\end{equation}
+où $p(x)$ est la charge transversale algébrique. La résolution de cette équation avec les conditions d'encastrement permet de déterminer la déformée.
+
+\section{Solution analytique du cas encastré--encastré}
+Pour une charge uniforme descendante d'intensité $q$, la valeur absolue de la flèche est :
+\begin{equation}
+\delta(x)=\frac{q\,x^2(L-x)^2}{24EI}.
+\end{equation}
+Avec un déplacement négatif vers le bas :
+\begin{equation}
+\boxed{w(x)=-\frac{q\,x^2(L-x)^2}{24EI}}.
+\end{equation}
+La flèche maximale se situe au milieu de la portée, en $x=L/2$. En remplaçant $x$ par $L/2$ :
+\begin{equation}
+\boxed{\delta_{\max}=\frac{qL^4}{384EI}}.
+\end{equation}
+
+\section{Calcul numérique de la flèche maximale}
+En unités SI :
+\[
+\delta_{\max}=
+\frac{10\,000\times5^4}
+{384\times30\times10^9\times4.50\times10^{-4}}
+=\SI{1.205633e-3}{m}.
+\]
+Ainsi :
+\begin{equation}
+\boxed{\delta_{\max}=\SI{1.205633}{mm}}
+\end{equation}
+et le déplacement au milieu est $w(L/2)=-\SI{1.205633}{mm}$.
+
+\section{Efforts de référence}
+Pour une poutre parfaitement encastrée soumise à une charge uniforme, les réactions verticales sont symétriques. La valeur absolue du moment d'encastrement à chaque extrémité et celle du moment positif au milieu sont :
+\begin{equation}
+|M_{\mathrm{appui}}|=\frac{qL^2}{12},
+\qquad
+M_{\mathrm{milieu}}=\frac{qL^2}{24}.
+\end{equation}
+Pour le cas étudié, $|M_{\mathrm{appui}}|=\SI{20.833}{kN.m}$ et $M_{\mathrm{milieu}}=\SI{10.417}{kN.m}$. La convention de signe des moments dépend de la convention locale retenue.
+
+% ================= CHAPITRE 3 =================
+\chapter{Modélisation par la méthode des éléments finis}
+
+\section{Principe de la discrétisation}
+La poutre est divisée en $N=20$ éléments de même longueur :
+\begin{equation}
+\ell_e=\frac{L}{N}=\frac{5}{20}=\SI{0.25}{m}.
+\end{equation}
+Chaque nœud possède deux degrés de liberté : le déplacement transversal $w$ et la rotation $\theta=dw/dx$. Un élément de poutre à deux nœuds possède donc quatre degrés de liberté :
+\[
+\mathbf{u}_e=[w_1,\theta_1,w_2,\theta_2]^T.
+\]
+
+\section{Matrice de rigidité élémentaire}
+La matrice de rigidité locale d'un élément Euler--Bernoulli de longueur $\ell_e$ est :
+\begin{equation}
+\mathbf{k}_e=\frac{EI}{\ell_e^3}
+\begin{bmatrix}
+12 & 6\ell_e & -12 & 6\ell_e \\
+6\ell_e & 4\ell_e^2 & -6\ell_e & 2\ell_e^2 \\
+-12 & -6\ell_e & 12 & -6\ell_e \\
+6\ell_e & 2\ell_e^2 & -6\ell_e & 4\ell_e^2
+\end{bmatrix}.
+\end{equation}
+Les matrices élémentaires sont assemblées dans la matrice globale $\mathbf{K}$ en respectant la connectivité des nœuds.
+
+\section{Vecteur de charge élémentaire}
+Pour une charge uniforme descendante, le vecteur de charge cohérent de l'élément est :
+\begin{equation}
+\mathbf{f}_e=-\frac{q\ell_e}{2}
+\begin{bmatrix}
+1\\ \ell_e/6\\ 1\\ -\ell_e/6
+\end{bmatrix}.
+\end{equation}
+Le signe négatif traduit la convention selon laquelle le déplacement vers le bas est négatif.
+
+\section{Conditions aux limites}
+Aux deux extrémités encastrées :
+\[
+w(0)=0,\quad\theta(0)=0,\quad
+w(L)=0,\quad\theta(L)=0.
+\]
+Les quatre degrés de liberté correspondants sont imposés. Le système réduit est alors résolu :
+\begin{equation}
+\mathbf{K}_{ff}\mathbf{u}_f=\mathbf{F}_f.
+\end{equation}
+Les déplacements nodaux sont reconstruits en réintroduisant les degrés de liberté bloqués, qui sont nuls.
+
+\section{Interpolation entre les nœuds}
+La déformée à l'intérieur d'un élément est reconstruite à l'aide des fonctions de forme cubiques d'Hermite :
+\begin{equation}
+w(x)=\mathbf{H}(r)\mathbf{u}_e,\qquad r=\frac{x-x_1}{\ell_e},
+\end{equation}
+avec
+\[
+\mathbf{H}(r)=
+\begin{bmatrix}
+1-3r^2+2r^3 &
+\ell_e(r-2r^2+r^3) &
+3r^2-2r^3 &
+\ell_e(-r^2+r^3)
+\end{bmatrix}.
+\]
+Cette interpolation garantit la continuité du déplacement et de la rotation entre éléments.
+
+% ================= CHAPITRE 4 =================
+\chapter{Développement MATLAB et simulateur interactif}
+
+\section{Organisation du programme}
+Le programme MATLAB est fourni dans le dossier \texttt{code/}. Le fichier principal \texttt{FlexionPoutreENSMR.m} :
+\begin{enumerate}
+\item définit les données géométriques et mécaniques ;
+\item calcule la solution analytique ;
+\item assemble les matrices globales de rigidité et de masse ;
+\item impose les conditions d'encastrement et résout le système ;
+\item compare les résultats analytiques et éléments finis ;
+\item calcule les scénarios paramétriques ;
+\item enregistre les figures et le tableau CSV ;
+\item lance un simulateur graphique avec des paramètres modifiables.
+\end{enumerate}
+
+\section{Environnement et exécution}
+Une version récente de MATLAB est recommandée. Enregistrer le fichier \texttt{FlexionPoutreENSMR.m} dans le dossier de travail, puis exécuter dans la fenêtre de commande :
+\begin{lstlisting}[language=Matlab]
+FlexionPoutreENSMR
+\end{lstlisting}
+Le programme produit notamment les fichiers PNG des courbes et un fichier CSV contenant les résultats des scénarios. Le simulateur interactif utilise les composants graphiques MATLAB classiques.
+
+\section{Indicateur d'erreur}
+L'écart maximal entre les solutions interpolées est calculé par :
+\begin{equation}
+e_{\max}=\max_{x\in[0,L]}|w_{\mathrm{EF}}(x)-w_{\mathrm{an}}(x)|.
+\end{equation}
+L'erreur relative maximale en pourcentage est :
+\begin{equation}
+e_{\mathrm{rel}}=
+\frac{e_{\max}}{\max_x|w_{\mathrm{an}}(x)|}\times100.
+\end{equation}
+
+\section{Fonctionnalités du simulateur}
+Le simulateur permet de modifier la longueur $L$, la largeur $b$, la hauteur $h$, le module d'Young $E$ et la charge répartie $q$. À chaque modification, le programme recalcule le moment quadratique, la flèche et les représentations graphiques. Une commande permet de visualiser une mise en charge progressive et une autre de rétablir les paramètres de référence.
+
+La figure~\ref{fig:simulateur} présente l'interface complète. Le panneau latéral regroupe les curseurs de réglage et les commandes d'animation et de réinitialisation. Les graphiques montrent simultanément la déformée 2D, l'extrusion 3D, la loi de mise en charge et la sensibilité de la flèche à la charge.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/simulateur_interactif.png}
+\caption{Interface du simulateur interactif MATLAB pour la poutre en béton.}
+\label{fig:simulateur}
+\end{figure}
+
+
+\textbf{Précision importante :} la représentation 3D est obtenue par extrusion graphique de la déformée 1D sur la largeur de la poutre. Il ne s'agit pas d'un calcul volumique tridimensionnel par éléments finis.
+
+% ================= CHAPITRE 5 =================
+\chapter{Résultats, validation et discussion}
+
+\section{Résultats du cas de référence}
+Les valeurs numériques communiquées par le programme sont :
+\begin{table}[H]
+\centering
+\caption{Résultats principaux du cas de référence}
+\begin{tabular}{lr}
+\toprule
+\textbf{Indicateur} & \textbf{Résultat}\\
+\midrule
+Moment quadratique $I$ & \SI{4.500000e-4}{m^4}\\
+Rigidité $EI$ & \SI{1.350000e7}{N.m^2}\\
+Flèche maximale analytique & \SI{1.205633}{mm}\\
+Erreur maximale EF / analytique & \SI{7.535205e-9}{m}\\
+Erreur relative maximale & \SI{0.000625}{\percent}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/flexion_2D_reference.png}
+\caption{Déformée 2D de la poutre encastrée--encastrée sous charge uniforme. La courbe bleue représente la solution analytique et les marqueurs rouges les déplacements nodaux EF.}
+\label{fig:flexion2d}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/vue_3D_extrusion.png}
+\caption{Représentation 3D extrudée de la déformée 1D sur la largeur de la poutre. Le déplacement vertical négatif correspond à une flèche vers le bas.}
+\label{fig:flexion3d}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/validation_analytique_EF.png}
+\caption{Validation numérique : superposition de la solution analytique et de la solution éléments finis interpolée par fonctions d'Hermite.}
+\label{fig:validation}
+\end{figure}
+
+\section{Validation de la méthode des éléments finis}
+La valeur de l'erreur relative maximale est très faible pour le maillage de vingt éléments. Les courbes analytique et éléments finis sont pratiquement confondues sur toute la portée. Cette concordance s'explique par la formulation d'Euler--Bernoulli et l'interpolation cubique d'Hermite, qui représentent correctement la forme de la solution dans ce cas linéaire.
+
+Cette validation concerne le problème mathématique et les hypothèses du modèle. Elle ne valide pas à elle seule la représentation physique complète d'une poutre réelle en béton armé.
+
+\section{Étude paramétrique}
+La flèche maximale suit la relation :
+\begin{equation}
+\delta_{\max}=\frac{qL^4}{384EI}.
+\end{equation}
+À longueur constante, elle est proportionnelle à $q$ et inversement proportionnelle à $E$ et à $I$. Les scénarios fournis dans le projet modifient un seul paramètre à la fois.
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des sept scénarios}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Scénario} & \textbf{Flèche max. (mm)} & \textbf{Variation}\\
+\midrule
+Charge $-50\%$ & 0.60282 & $-50\%$\\
+Référence & 1.2056 & $0\%$\\
+Charge $+50\%$ & 1.8084 & $+50\%$\\
+Module $E-50\%$ & 2.4113 & $+100\%$\\
+Module $E+50\%$ & 0.80376 & $-33.333\%$\\
+Inertie $I-50\%$ & 2.4113 & $+100\%$\\
+Inertie $I+50\%$ & 0.80376 & $-33.333\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/comparaison_7_scenarios.png}
+\caption{Comparaison des flèches maximales pour les sept scénarios de charge, de module d'Young et de moment quadratique.}
+\label{fig:scenarios}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/deformees_2D_charge.png}
+\caption{Comparaison des déformées 2D pour trois niveaux de charge : $-50\%$, référence et $+50\%$.}
+\label{fig:charge}
+\end{figure}
+
+\section{Interprétation physique}
+Une augmentation de 50\% de la charge entraîne une augmentation de 50\% de la flèche, car le modèle est linéaire. Une division par deux du module d'Young ou du moment quadratique double la flèche. Inversement, une augmentation de 50\% de $E$ ou de $I$ réduit la flèche à environ deux tiers de sa valeur initiale.
+
+La hauteur de la section joue un rôle particulièrement important puisque $I=bh^3/12$. À largeur constante, le moment quadratique varie avec le cube de la hauteur. Une faible variation de hauteur peut donc avoir un effet marqué sur la rigidité en flexion.
+
+\section{Limites et précautions d'interprétation}
+Le béton réel peut se fissurer en traction. Après fissuration, la rigidité effective de la section diminue et la flèche peut être supérieure à celle prédite par le modèle élastique non fissuré. Le calcul ne prend pas non plus en compte les armatures, le fluage, le retrait, les effets thermiques, les imperfections, ni les vérifications réglementaires de résistance et de serviceabilité. Le simulateur est donc un outil pédagogique d'analyse de sensibilité, et non un logiciel de dimensionnement certifié.
+
+% ================= CHAPITRE 6 =================
+\chapter{Organisation du travail et calendrier}
+
+Le calendrier indicatif fourni précise que les durées sont prévues pour chaque étudiant, et non pour le groupe dans son ensemble.
+
+\begin{table}[H]
+\centering
+\caption{Calendrier indicatif de travail individuel}
+\begin{tabular}{p{3cm}p{8cm}r}
+\toprule
+\textbf{Période} & \textbf{Travaux attendus} & \textbf{Heures}\\
+\midrule
+Semaines 1--2 & Choix du sujet, modèle EDP, données et méthode retenue & 3 h\\
+Semaines 3--4 & Discrétisation, programmation et premiers essais & 5 h\\
+Semaines 5--6 & Simulateur dynamique, scénarios et vérifications & 5 h\\
+Semaines 7--8 & Analyse des résultats, rapport et préparation aux questions & 3 h\\
+\midrule
+\textbf{Total individuel} & & \textbf{16 h}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Une évaluation intermédiaire peut être demandée vers les semaines 4 ou 5. Elle peut porter sur le modèle, le schéma numérique, un premier code exécutable et des résultats préliminaires.
+
+\section{Critères d'évaluation finale}
+\begin{table}[H]
+\centering
+\caption{Barème d'évaluation fourni}
+\begin{tabular}{p{11cm}r}
+\toprule
+\textbf{Critère} & \textbf{Points}\\
+\midrule
+Qualité, structure et explication du code MATLAB ou Python & 4\\
+Discrétisation, cohérence et vérification numérique & 4\\
+Fonctionnement du simulateur et comparaison des scénarios & 4\\
+Clarté et concision du rapport & 2\\
+Questions individuelles sur les codes et les simulations & 6\\
+\midrule
+\textbf{Total} & \textbf{20}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ================= CONCLUSION =================
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+Ce projet a permis d'étudier la flexion d'une poutre en béton encastrée aux deux extrémités sous une charge uniformément répartie. La solution analytique d'Euler--Bernoulli a fourni une flèche maximale de \SI{1.205633}{mm}. La formulation éléments finis, construite avec vingt éléments et deux degrés de liberté par nœud, a reproduit cette solution avec une erreur relative maximale annoncée de \SI{0.000625}{\percent}.
+
+L'étude paramétrique a confirmé les tendances attendues : la flèche augmente avec la charge et diminue lorsque la rigidité $EI$ augmente. Le simulateur MATLAB facilite l'exploration de ces effets et fournit une visualisation immédiate de la déformée.
+
+Pour approfondir le travail, il serait pertinent d'étudier l'influence du raffinement du maillage, de comparer plusieurs conditions d'appui, d'introduire une rigidité de section fissurée et de confronter le modèle à un calcul de béton armé selon un règlement de conception applicable. Une analyse dynamique pourrait également être ajoutée, en exploitant la matrice de masse assemblée dans le programme.
+
+% ================= REFERENCES =================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Références bibliographiques}
+
+\bibitem{timoshenko}
+S. P. Timoshenko et J. M. Gere,
+\textit{Mechanics of Materials},
+2e édition, Van Nostrand Reinhold, 1972.
+
+\bibitem{gere}
+R. C. Hibbeler,
+\textit{Mechanics of Materials},
+10e édition, Pearson, 2017.
+
+\bibitem{zienkiewicz}
+O. C. Zienkiewicz, R. L. Taylor et J. Z. Zhu,
+\textit{The Finite Element Method: Its Basis and Fundamentals},
+7e édition, Butterworth-Heinemann, 2013.
+
+\bibitem{cook}
+R. D. Cook, D. S. Malkus, M. E. Plesha et R. J. Witt,
+\textit{Concepts and Applications of Finite Element Analysis},
+4e édition, Wiley, 2002.
+
+\bibitem{bathe}
+K.-J. Bathe,
+\textit{Finite Element Procedures},
+Prentice Hall, 1996.
+
+\bibitem{matlab}
+MathWorks,
+\textit{MATLAB Documentation: Matrices, Linear Algebra, Graphics and App Building},
+documentation en ligne, \url{https://www.mathworks.com/help/matlab/},
+consultée le 18 décembre 2026.
+
+\bibitem{eurocode}
+Comité Européen de Normalisation,
+\textit{EN 1992-1-1, Eurocode 2: Calcul des structures en béton -- Partie 1-1},
+CEN. À consulter pour tout éventuel prolongement vers le dimensionnement réglementaire du béton armé.
+
+\end{thebibliography}
+
+\appendix
+\chapter{Code MATLAB}
+Le code complet est fourni dans le fichier séparé \texttt{code/FlexionPoutreENSMR.m}, afin de faciliter son exécution et sa modification. Pour l'intégrer directement dans le PDF Overleaf, téléverser le fichier dans le projet puis décommenter les lignes suivantes :
+\begin{lstlisting}[language=TeX]
+% \lstinputlisting[caption={Script MATLAB complet}]
+% {code/FlexionPoutreENSMR.m}
+\end{lstlisting}
+
+\chapter{Fichiers générés par le programme}
+Après exécution, le programme enregistre les figures suivantes :
+\begin{itemize}
+\item \texttt{01\_Flexion\_2D\_reference.png}
+\item \texttt{02\_Flexion\_3D\_reference.png}
+\item \texttt{03\_Validation\_EF.png}
+\item \texttt{04\_Comparaison\_scenarios.png}
+\item \texttt{05\_Courbes\_2D\_scenarios\_charge.png}
+\end{itemize}
+Les six captures fournies pour ce rapport sont conservées dans le dossier \texttt{figures/} :
+\begin{itemize}
+\item \texttt{simulateur\_interactif.png}
+\item \texttt{flexion\_2D\_reference.png}
+\item \texttt{vue\_3D\_extrusion.png}
+\item \texttt{validation\_analytique\_EF.png}
+\item \texttt{comparaison\_7\_scenarios.png}
+\item \texttt{deformees\_2D\_charge.png}
+\item \texttt{04\_Comparaison\_scenarios.csv}
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,21 @@
+# MATLAB
+*.asv
+*.m~
+*.mat
+*.fig
+slprj/
+codegen/
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+
+# Temporary files
+.DS_Store
+Thumbs.db
